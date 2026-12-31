@@ -1,0 +1,341 @@
+{
+  "identity": {
+    "name": "Khalid Tahir",
+    "claim": "I build backend services, APIs, and AI-enabled software.",
+    "summary": "Computer Engineering graduate from Queen's University."
+  },
+  "opening": {
+    "hint": "Most of it sits below the surface.",
+    "dive": "Go under",
+    "note": "App screens are web renders with synthetic or sample data; services are mocked. A teammate built the RN Sync interface."
+  },
+  "roles": [
+    "Full Stack Software Engineer, NTWW",
+    "Software Engineer Intern, Scotiabank"
+  ],
+  "experience": {
+    "heading": "Backend engineering, with AI built in.",
+    "items": [
+      {
+        "id": "ntww",
+        "org": "NTWW",
+        "role": "Full Stack Software Engineer",
+        "dates": "August 2026 to present",
+        "current": true,
+        "summary": "Developing AI-enabled enterprise software that streamlines complex operational workflows and extends the capabilities of existing business applications.",
+        "highlights": [
+          "Design and implement AI-enabled workflows for document analysis, structured information extraction, knowledge retrieval and automated validation.",
+          "Develop backend services and integrations that embed AI capabilities into established enterprise applications.",
+          "Extend existing application architecture to support multi-stage workflows, discrepancy identification and intelligent process automation.",
+          "Contribute across the full software development lifecycle, including implementation, interface development, integration testing and functional validation."
+        ]
+      },
+      {
+        "id": "scotiabank",
+        "org": "Scotiabank",
+        "role": "Software Engineer Intern",
+        "dates": "September 2026 to present",
+        "current": true,
+        "summary": "AI-focused enterprise software within a collaborative engineering environment. Details are kept high-level for confidentiality.",
+        "highlights": [
+          "Build and validate Python services and REST API components for an internal enterprise platform.",
+          "Develop, test and debug changes using Git, Bitbucket and enterprise CI/CD workflows.",
+          "Take part in code reviews and technical discussions.",
+          "Apply secure development practices within enterprise risk, security and governance standards."
+        ]
+      },
+      {
+        "id": "queens-web",
+        "org": "Queen’s University IT Services",
+        "role": "Web Developer",
+        "team": "Information Security Office",
+        "dates": "September 2025 to June 2026",
+        "current": false,
+        "highlights": [
+          "Developed React and TypeScript components with the SharePoint Framework for the university’s Cybersecurity Hub.",
+          "Implemented role-based navigation and redirects for multiple audiences within access-control requirements (Microsoft Entra ID, Microsoft 365).",
+          "Built a risk-assessment quiz whose questions and resources are managed through SharePoint Lists, so non-technical staff can update content without a redeploy.",
+          "Defined information architecture and user flows for a site serving students, staff and faculty."
+        ]
+      },
+      {
+        "id": "queens-pm",
+        "org": "Queen’s University IT Services",
+        "role": "Project Manager Intern",
+        "dates": "May 2024 to August 2025",
+        "current": false,
+        "highlights": [
+          "Led development of an automated operating-plan intake system across departments, cutting processing time from 2–3 months to under 4 weeks. Recognized by the CIO for the fastest planning cycle in department history.",
+          "Built Power BI dashboards covering 300+ projects, with forecasting, overdue alerts and stakeholder views.",
+          "Contributed to Agile delivery cycles with technical teams and stakeholders using Power Automate and Azure DevOps."
+        ]
+      }
+    ],
+    "education": {
+      "school": "Queen’s University",
+      "unit": "Smith School of Engineering",
+      "degree": "BASc, Computer Engineering",
+      "dates": "2021 to 2026",
+      "graduated": "Graduated May 2026",
+      "details": [
+        "Specialization in Software Engineering, with an option in Artificial Intelligence and Computer Systems.",
+        "Coursework included data structures and algorithms, distributed systems, operating systems, computer networks, databases, software engineering, and cryptography and network security."
+      ]
+    }
+  },
+  "projects": [
+    {
+      "id": "chotime",
+      "name": "ChoTime",
+      "purpose": "A fitness and lifestyle management app for training, food, routines and weekly goals.",
+      "functionality": [
+        "An iOS app that answers two questions: what did I do today, and am I on track this week? Strength logging, training plans, food, routines and goals sit in one place, with records kept in SQLite on the phone. AI and food lookup are optional and off by default."
+      ],
+      "contribution": [
+        "I built the app and the small hosted gateway behind its optional AI features, with React Native, Expo, TypeScript, SQLite and Cloudflare Workers."
+      ],
+      "othersContribution": [],
+      "status": "In development on TestFlight. Not on the App Store.",
+      "deepDive": {
+        "title": "Two saves at once could undo each other.",
+        "body": [
+          "A workout is saving when a meal is saved too. The second transaction fails to start, and its rollback cancels the first. The fix makes transactions wait their turn."
+        ],
+        "demo": {
+          "description": "Choose Before the fix or After the fix, pick when the meal save lands, and press Play to watch each database statement and what ends up stored.",
+          "label": "Simulation: a JavaScript copy of the wrapper on a model of one database connection. On a phone, the exact order depends on timing."
+        }
+      },
+      "technologies": {
+        "mine": [
+          "React Native",
+          "Expo",
+          "TypeScript",
+          "SQLite",
+          "Cloudflare Workers"
+        ]
+      },
+      "links": []
+    },
+    {
+      "id": "wats-next",
+      "name": "Wats Next?",
+      "purpose": "A model proposes what changed since the last meeting. Code, not the model, updates the records.",
+      "functionality": [
+        "It reads a meeting transcript against a project’s open action items and proposes what is done, what carries over and what is new. A person approves it, or rejects it with feedback and gets a revision."
+      ],
+      "contribution": [
+        "The first FastAPI extraction service, the data models and the reconciliation core: the prompt, schema validation of the reply, updates matched by action ID, a mock mode that needs no API key, and weekly reports."
+      ],
+      "othersContribution": [
+        "A second contributor built the React review screen, the approve and revise endpoints and the Docker Compose setup."
+      ],
+      "status": "A team-built project with a known gap. Screens run a mock model.",
+      "deepDive": {
+        "title": "Updates match on IDs, never on wording.",
+        "body": [
+          "The reply must pass a Pydantic schema before it can touch a record."
+        ],
+        "knownGap": "Only items marked open are read back at the next meeting. Items marked as carried over are recorded and reported, but not yet offered to the model again.",
+        "demo": {
+          "description": "Propose changes for an invented meeting, then approve them, or reject them and get a revised proposal. No action item changes until you approve.",
+          "label": "An invented meeting with scripted proposals. No model runs and nothing is stored."
+        }
+      },
+      "technologies": {
+        "mine": [
+          "Python",
+          "FastAPI",
+          "SQLAlchemy",
+          "Pydantic",
+          "SQLite"
+        ],
+        "secondContributor": [
+          "React",
+          "Docker Compose"
+        ]
+      },
+      "links": [
+        {
+          "label": "Code on GitHub",
+          "href": "https://github.com/khalidtahir/Meeting-Actions-API"
+        }
+      ]
+    },
+    {
+      "id": "sawalif",
+      "name": "Sawalif",
+      "purpose": "An AI-powered conversational Arabic language learning application.",
+      "functionality": [
+        "Spoken practice for someone who already knows Arabic and wants fluency and word recall back: live voice calls inside everyday, social and professional scenarios, each with its own objectives."
+      ],
+      "contribution": [],
+      "othersContribution": [],
+      "status": "A prototype that runs locally.",
+      "deepDive": {
+        "title": "A daily limit that cannot be overshot.",
+        "body": [
+          "Voice time is reserved in one database statement before a call starts.",
+          "The browser only gets a short-lived call token.",
+          "The app database holds summaries and vocabulary, not audio or full transcripts."
+        ],
+        "demo": {
+          "description": "An illustration of a daily voice allowance. Start calls and watch time being set aside before each one begins; once the allowance is used up, the next call does not start.",
+          "label": "Illustration only. No call is placed, and the allowance shown is not the app’s real limit."
+        }
+      },
+      "technologies": {
+        "project": [
+          "React",
+          "Node.js",
+          "SQLite",
+          "ElevenLabs Agents"
+        ]
+      },
+      "links": []
+    },
+    {
+      "id": "rn-sync",
+      "name": "RN Sync",
+      "purpose": "A team capstone: an iOS app and a serverless AWS backend for viewing simulated patient readings.",
+      "functionality": [
+        "The system took in readings from a simulated sensor, stored them in PostgreSQL and showed them in a React Native app behind a Cognito sign-in."
+      ],
+      "contribution": [
+        "The data layer: the PostgreSQL schema for patients, readings and files, its migration and seed scripts, and the Supabase database connection. Also the first Express backend on top of it, which the team later replaced with AWS Lambda."
+      ],
+      "othersContribution": [
+        "Teammates built the Lambda handlers, Cognito sign-in, automated tests and deployment, and the React Native app on that schema."
+      ],
+      "status": "Completed capstone. It is not running today.",
+      "deepDive": {
+        "title": "Serverless over a long-running server.",
+        "body": [
+          "The team’s call. The schema carried across; the Express server around it did not."
+        ],
+        "demo": {
+          "description": "An illustration: send one simulated reading and follow it through the team’s system. Only the data layer is lit, because that was my part.",
+          "label": "Illustration only. The system is no longer running and no real patient data is involved."
+        }
+      },
+      "technologies": {
+        "mine": [
+          "PostgreSQL",
+          "Supabase",
+          "Express"
+        ],
+        "team": [
+          "AWS Lambda",
+          "API Gateway",
+          "Cognito",
+          "React Native",
+          "Jest",
+          "GitHub Actions"
+        ]
+      },
+      "links": []
+    }
+  ],
+  "diagramCaption": "The whole team’s system. My part was the data layer: the PostgreSQL schema, migration and seed scripts and the Supabase connection.",
+  "chotimeCaption": "Screens from a web render of the app, with synthetic data.",
+  "shore": {
+    "heading": "Off the clock, on the pitch.",
+    "intro": [
+      "Away from the screen I play soccer and listen to hip-hop. At Queen’s I spent two seasons with the varsity rugby club."
+    ],
+    "projectsLine": "I also built ChoTime, which keeps training, food and weekly goals in one place.",
+    "sawalifLine": "Sawalif is for practising spoken Arabic.",
+    "photos": [
+      {
+        "width": 1098,
+        "height": 1464,
+        "alt": "Portrait of Khalid Tahir, smiling, in a patterned collared shirt.",
+        "caption": "Computer Engineering, Queen’s University, 2026"
+      },
+      {
+        "width": 976,
+        "height": 1464,
+        "alt": "Khalid, wearing number 5, on the ball during a soccer match.",
+        "caption": "Soccer with friends and in competitive leagues."
+      },
+      {
+        "width": 977,
+        "height": 1464,
+        "alt": "A tackle during a Queen’s rugby game.",
+        "caption": "Two seasons with the Queen’s Varsity Rugby Club, at number 8 and prop."
+      },
+      {
+        "width": 900,
+        "height": 668,
+        "alt": "A Queen’s Engineering Society year executive team, arm in arm in a park."
+      }
+    ],
+    "community": {
+      "heading": "At Queen’s",
+      "roles": [
+        "Outreach Director, Middle Eastern and North African Students at Queen’s, 2025 to 2026",
+        "Technical Engineer, Queen’s Hyperloop Design Team, 2023 to 2024",
+        "Publicity Manager, Engineering Society Year Executive"
+      ]
+    }
+  },
+  "contact": {
+    "heading": "Say hello.",
+    "email": "khalid.h.tahir@gmail.com"
+  },
+  "links": {
+    "email": "mailto:khalid.h.tahir@gmail.com",
+    "github": "https://github.com/khalidtahir",
+    "linkedin": "https://www.linkedin.com/in/khalidtahir1/"
+  },
+  "navigation": [
+    "Home",
+    "Experience",
+    "Projects",
+    "About",
+    "Résumé",
+    "Contact"
+  ],
+  "pages": {
+    "home": {
+      "title": "Khalid Tahir",
+      "description": "Khalid Tahir builds backend services, APIs and AI-enabled software."
+    },
+    "experience": {
+      "title": "Experience · Khalid Tahir",
+      "description": "Work at NTWW, Scotiabank and Queen’s University IT Services."
+    },
+    "projects": {
+      "title": "Projects · Khalid Tahir",
+      "description": "ChoTime, Wats Next?, Sawalif and RN Sync."
+    },
+    "chotime": {
+      "title": "ChoTime · Khalid Tahir",
+      "description": "A fitness and lifestyle management app for training, food, routines and weekly goals."
+    },
+    "wats-next": {
+      "title": "Wats Next? · Khalid Tahir",
+      "description": "A model proposes what changed since the last meeting. Code, not the model, updates the records."
+    },
+    "sawalif": {
+      "title": "Sawalif · Khalid Tahir",
+      "description": "An AI-powered conversational Arabic language learning application."
+    },
+    "rn-sync": {
+      "title": "RN Sync · Khalid Tahir",
+      "description": "A team capstone: an iOS app and a serverless AWS backend for viewing simulated patient readings."
+    },
+    "about": {
+      "title": "About · Khalid Tahir",
+      "description": "Soccer, rugby, music and community at Queen’s."
+    },
+    "resume": {
+      "title": "Résumé · Khalid Tahir",
+      "description": "Khalid Tahir’s résumé."
+    },
+    "contact": {
+      "title": "Contact · Khalid Tahir",
+      "description": "Email, GitHub and LinkedIn for Khalid Tahir."
+    }
+  }
+}

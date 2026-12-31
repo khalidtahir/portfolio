@@ -12,6 +12,14 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
+    rules: {
+      // links are plain anchors: components/Site.tsx routes them on the client
+      "@next/next/no-html-link-for-pages": "off",
+      // pictures are sized and encoded ahead of time
+      "@next/next/no-img-element": "off",
+    },
+  },
+  {
     ignores: [
       "node_modules/**",
       ".next/**",
