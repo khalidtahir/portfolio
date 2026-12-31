@@ -287,7 +287,9 @@ export async function createEnhanced(canvas: HTMLCanvasElement, width: number, h
   function resize(w: number, h: number) {
     W = w; H = h;
     const dpr = Math.min(window.devicePixelRatio, cap);
-    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+    // the canvas stays sharp for the app screens, which are drawn straight onto it; only the scenery behind them is
+    // rendered smaller when the device is slow
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setSize(w, h, false);
     composer.setPixelRatio(dpr); composer.setSize(w, h);
     reflRT.setSize(Math.round(w * dpr * .75), Math.round(h * dpr * .75));
   }
@@ -362,12 +364,14 @@ export async function createEnhanced(canvas: HTMLCanvasElement, width: number, h
       renderer.setRenderTarget(null); renderer.clippingPlanes = []; water.visible = true;
     }
     U.uLine.value = S.submerged(c.eye[1]);
-    renderer.getDrawingBufferSize(U.uRes.value);
+    // shaders place the waterline by pixel position, so they are told the size of whatever they are drawing into
+    U.uRes.value.set(composer.renderTarget1.width, composer.renderTarget1.height);
     composer.render();
     if (air) {
       // after the mirror pass, so a screen the page is carrying keeps its reflection
       for (const id of S.IDS) screens[id].visible = !carried?.[id];
-      renderer.setRenderTarget(null); renderer.autoClear = false; renderer.clearDepth(); renderer.clippingPlanes = waterClip;
+      renderer.getDrawingBufferSize(U.uRes.value);
+      renderer.setRenderTarget(null);renderer.autoClear = false; renderer.clearDepth(); renderer.clippingPlanes = waterClip;
       camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0);
       renderer.clippingPlanes = []; renderer.autoClear = true;
     }
