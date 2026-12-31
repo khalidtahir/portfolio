@@ -75,6 +75,7 @@ export default function World({ on }: { on: boolean }) {
     const panel = (p: S.Place) => (p === 'surface' ? hero : $(`[data-panel="${p}"]`));
     const each = <T,>(f: (id: S.Id) => T) => Object.fromEntries(S.IDS.map((id) => [id, f(id)])) as Record<S.Id, T>;
     const parts = each((id) => ({ tag: $(`[data-tag=${id}]`), hit: $(`[data-hit=${id}]`), about: panel(id), demo: panel(`${id}/demo`), shots: $(`[data-shots=${id}]`) }));
+    const mark = $('header .mark'), dots = $('.dots');
     const places = $('.places'), veil = $('#veil'), vignette = $('.vignette'), verdictEl = $('#verdict');
     const ctl = createController(S.placeFor(location.pathname));
     // a device that will get the live 3D only needs the stills beneath it
@@ -106,7 +107,7 @@ export default function World({ on }: { on: boolean }) {
     function carry(id: S.Id, p: number, cam: S.Cam, P: ReturnType<typeof S.projector>) {
       const { first } = stills[id], { shots } = parts[id];
       if (p >= 1) { first.style.transform = ''; return; }
-      const s = S.SCREENS[id], x = shots.offsetLeft + first.offsetLeft, y = shots.offsetTop + first.offsetTop, w = first.offsetWidth, h = first.offsetHeight;
+      const s = S.SCREENS[id], x = shots.offsetLeft + first.offsetLeft, y = shots.offsetTop + first.offsetTop - (S.isTall(cam.w) ? parts[id].about.scrollTop : 0), w = first.offsetWidth, h = first.offsetHeight;
       if (!w || !h) return;
       const quad = [[-1, 1, 0, 0], [1, 1, w, 0], [1, -1, w, h], [-1, -1, 0, h]].map(([sx, sy, ex, ey]) => {
         const at = P(S.onScreen(id, cam.w, (sx * (s.w + .14)) / 2, (sy * (s.h + .14)) / 2));
@@ -126,6 +127,9 @@ export default function World({ on }: { on: boolean }) {
       const { d, r, k, open, place } = ctl.s;
       const top = 1 - S.span(d, 0, .2), inDeep = S.span(d, .7, .98), W = innerWidth, H = innerHeight, tall = S.isTall(W), stacked = tall || S.isMid(W);
       fade(hero, top, 0, -40 * (1 - top), place === 'surface');
+      // the corner name waits until the large one has left
+      mark.style.setProperty('--in', (1 - top).toFixed(3));
+      mark.toggleAttribute('data-gone', top > .998);
       const cam = S.camera(d, W, H, k), P = S.projector(cam);
       // words arrive once the screen is nearly in place: name and heading first, then the rest
       const named = S.span(d, .6, .85), detail = S.span(d, .75, 1);
@@ -143,15 +147,25 @@ export default function World({ on }: { on: boolean }) {
         fade(el.about, quiet.has(id) ? 0 : named * words * (1 - S.span(a, 0, .22)), 0, 36 * (1 - named * words), place === id);
         el.about.style.setProperty('--rest', detail.toFixed(3));
         fade(el.demo, inDeep * words * under, 0, 36 * (1 - inDeep * words) + 16 * (1 - under), place === `${id}/demo`);
-        // held upright, the captures take whatever height the words leave
-        el.shots.style.top = stacked && place === id ? `${Math.max(el.about.offsetTop + el.about.offsetHeight + 8, tall ? H * .64 - 96 : H * .42)}px` : stacked ? el.shots.style.top : '';
+        // on a phone the captures sit in a gap inside the scrolling words and move with them
+        const scrolled = tall ? el.about.scrollTop : 0;
+        if (tall) {
+          if (place === id) {
+            const room = el.about.querySelector<HTMLElement>('.room')!;
+            room.style.height = `${el.shots.offsetHeight}px`;
+            el.shots.style.top = `${room.offsetTop}px`;
+          }
+        } else {
+          // held upright, the captures take whatever height the words leave
+          el.shots.style.top = stacked && place === id ? `${Math.max(el.about.offsetTop + el.about.offsetHeight + 8, H * .42)}px` : stacked ? el.shots.style.top : '';
+        }
         // screens of the app being swum towards come in from its side; going under a screen lifts it out of the top
         const side = Math.sign(S.under(id, W)[0] - centre), up = lifted(id), lift = S.ease(S.span(up, 0, .7));
         // side by side with the words, screens go only a little way left, so they never cross them
         const reach = side < 0 && !stacked ? .18 : .45;
         const here = loaded(id) ? near(id) * S.span(d, 0, .06) : near(id) * S.span(d, .8, 1);
         const shown = here * (1 - S.span(up, .2, .55)); // gone before they reach the header
-        fade(el.shots, shown, side * W * reach * (1 - k[id]) * travelled, -H * lift, place === id);
+        fade(el.shots, shown, side * W * reach * (1 - k[id]) * travelled, -H * lift - scrolled, place === id);
         if (shown <= .002) continue;
         carry(id, travelled, from, Pfrom);
         const { first, second, caption } = stills[id];
@@ -162,6 +176,8 @@ export default function World({ on }: { on: boolean }) {
         if (caption) caption.style.opacity = beside.toFixed(3);
       }
       fade(places, inDeep, 0, 0, place !== 'surface');
+      fade(dots, top, 0, 0, place === 'surface');
+      dots.querySelectorAll('button').forEach((b, i) => b.toggleAttribute('aria-current', i === ctl.s.slot));
       veil.style.opacity = (S.span(d, .6, .95) * (1 - dry)).toFixed(3);
       vignette.style.opacity = String(1 - .7 * S.span(d, .3, .8));
       for (const id of S.IDS) {
@@ -171,7 +187,7 @@ export default function World({ on }: { on: boolean }) {
         fade(tag, off ? 0 : 1 - S.span(d, 0, .16), 0, 0, place === 'surface' && (!off || tall));
         if (tall && off && up) tag.style.visibility = '';
         // upright tablets: the row of apps stands under the words, and a name must not cover them
-        const floor = S.isMid(W) ? hero.querySelector<HTMLElement>('.roles')!.getBoundingClientRect().bottom + 8 + tag.offsetHeight : 0;
+        const floor = stacked ? hero.querySelector<HTMLElement>('.roles')!.getBoundingClientRect().bottom + 8 + tag.offsetHeight : 0;
         tag.style.left = Math.max(40, Math.min(W - 40, p.x)) + 'px'; tag.style.top = Math.max(p.y, floor) + 'px';
         // the screen itself is a way in
         const m = up ? S.screenMatrix(cam, id, s.w, s.h, 100, 100 * (s.h / s.w)) : null;
@@ -236,6 +252,7 @@ export default function World({ on }: { on: boolean }) {
       ctl.go(place, initial || calm.matches);
       if (place !== 'surface') loadShots();
       document.body.dataset.view = place;
+      if (changed && place !== 'surface') panel(place).scrollTop = 0;
       document.title = title(place);
       root.querySelectorAll('header nav a').forEach((a) => {
         const on = a.getAttribute('href') === (place === 'surface' ? '/' : '/projects');
@@ -284,6 +301,8 @@ export default function World({ on }: { on: boolean }) {
         if (performance.now() - dragged > 350) navigate(a.getAttribute('href')!);
         return;
       }
+      const dot = target.closest<HTMLElement>('[data-slot]');
+      if (dot) { ctl.look(+dot.dataset.slot!); wake(); return; }
       const act = target.closest<HTMLElement>('[data-act]')?.dataset.act;
       if (act) {
         const box = target.closest('section')!;
@@ -317,6 +336,9 @@ export default function World({ on }: { on: boolean }) {
     const onWheel = (e: WheelEvent) => {
       if (!active) return;
       if (inRow() && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { if (Math.abs(e.deltaX) > 12 && performance.now() - wheelAt > 450) { wheelAt = performance.now(); look(Math.sign(e.deltaX)); } return; }
+      // a narrow window: the wheel reads the introduction, it does not surface
+      const page = (e.target as Element).closest?.('.panel.about');
+      if (page && page.scrollHeight > page.clientHeight) return;
       if (Math.abs(e.deltaY) > 12) swipe(e.deltaY);
     };
     const onTouchStart = (e: TouchEvent) => { if (!active) return; touch = (e.target as Element).closest('#stage, .vignette, #veil, .hit, [data-tag]') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
@@ -404,6 +426,8 @@ export default function World({ on }: { on: boolean }) {
     void Promise.all([faces.then(() => decoded('.shots img', root)), upgraded, document.fonts.ready])
       .then(() => (live || dead ? undefined : renderer.warm?.()))
       .then(() => still());
+    const onScroll = () => { if (active) page(); };
+    root.addEventListener('scroll', onScroll, true);
     host.addEventListener('load', wake, true); root.addEventListener('load', wake, true); void document.fonts.ready.then(wake);
 
     addEventListener('click', onClick); addEventListener('keydown', onKey); addEventListener('popstate', onPop); addEventListener('focusin', onFocus);
@@ -412,6 +436,7 @@ export default function World({ on }: { on: boolean }) {
     canvas.addEventListener('webglcontextlost', onLost);
     $('.seg').addEventListener('click', onSeg); $('#when').addEventListener('change', onWhen); $('#play').addEventListener('click', onPlay);
     return () => {
+      root.removeEventListener('scroll', onScroll, true);
       dead = true; cancelAnimationFrame(raf); clearTimeout(settle); host.removeEventListener('load', wake, true); root.removeEventListener('load', wake, true); renderer.dispose(); demoState.demo.listeners.delete(controls); D.demos.listeners.delete(wake);
       removeEventListener('click', onClick); removeEventListener('keydown', onKey); removeEventListener('popstate', onPop); removeEventListener('focusin', onFocus);
       removeEventListener('wheel', onWheel); removeEventListener('touchstart', onTouchStart); removeEventListener('touchend', onTouchEnd);
@@ -437,12 +462,16 @@ export default function World({ on }: { on: boolean }) {
         {S.ORDER.map((id) => <a key={id} data-tag={id} href={S.PATHS[id]} data-place>{S.SCREENS[id].name}</a>)}
       </div>
 
+      <div className="dots" role="group" aria-label="Choose an app">
+        {S.ORDER.map((id, i) => <button key={id} type="button" data-slot={i} aria-label={S.SCREENS[id].name} />)}
+      </div>
+
       {front.map((id) => {
         const p = projects[id];
         return (
           <div key={id} className={`shots ${p.shots[0].w > p.shots[0].h ? 'wide' : 'phones'}`} data-shots={id}>
             <div className="frames">
-              {p.shots.map((s) => <figure key={s.src} style={{ aspectRatio: `${s.w}/${s.h}` }}><img data-src={s.src} data-srcset={S.srcSet(s.src, s.w)} sizes={s.w > s.h ? '(max-width:760px) 50vw, min(38vw, 56vh)' : '(max-width:760px) 42vw, min(22vw, 34vh)'} width={s.w} height={s.h} alt={s.alt} /></figure>)}
+              {p.shots.map((s) => <figure key={s.src} style={{ aspectRatio: `${s.w}/${s.h}` }}><img data-src={s.src} data-srcset={S.srcSet(s.src, s.w)} sizes={s.w > s.h ? '(max-width:760px) 92vw, min(38vw, 56vh)' : '(max-width:760px) 74vw, min(22vw, 34vh)'} width={s.w} height={s.h} alt={s.alt} /></figure>)}
             </div>
             {p.caption && <p className="caption">{p.caption}</p>}
           </div>
@@ -469,6 +498,7 @@ export default function World({ on }: { on: boolean }) {
                 <p className="body">{p.about}</p>
                 {p.mine && <p className="mine-line"><i />{p.mine}</p>}
                 {p.others && <p className="mine-line others"><i />{p.others}</p>}
+                <div className="room" aria-hidden="true" />
                 <a className="go" href={S.PATHS[`${id}/demo`]} data-place>{p.demo.link} <span aria-hidden="true">↓</span></a>
                 <p className="back"><a href="/" data-place>↑ Surface</a> · <a href={`/projects/${slugs[id]}`}>Case study</a> · {i === S.ORDER.length - 1 ? <a href="/shore">Ashore →</a> : <a href={S.PATHS[next]} data-place>Next: {projects[next].name} →</a>}</p>
               </section>

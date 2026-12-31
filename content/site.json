@@ -125,12 +125,10 @@
         "It reads a meeting transcript against a project’s open action items and proposes what is done, what carries over and what is new. A person approves it, or rejects it with feedback and gets a revision."
       ],
       "contribution": [
-        "The first FastAPI extraction service, the data models and the reconciliation core: the prompt, schema validation of the reply, updates matched by action ID, a mock mode that needs no API key, and weekly reports."
+        "I built it: the FastAPI service, the data models and the reconciliation core (the prompt, schema validation of the reply, updates matched by action ID, a mock mode that needs no API key, and weekly reports), plus the React review screen, the approve and revise endpoints and the Docker Compose setup."
       ],
-      "othersContribution": [
-        "A second contributor built the React review screen, the approve and revise endpoints and the Docker Compose setup."
-      ],
-      "status": "A team-built project with a known gap. Screens run a mock model.",
+      "othersContribution": [],
+      "status": "A project with a known gap. Screens run a mock model.",
       "deepDive": {
         "title": "Updates match on IDs, never on wording.",
         "body": [
@@ -148,9 +146,7 @@
           "FastAPI",
           "SQLAlchemy",
           "Pydantic",
-          "SQLite"
-        ],
-        "secondContributor": [
+          "SQLite",
           "React",
           "Docker Compose"
         ]

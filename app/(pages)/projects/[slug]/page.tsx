@@ -23,10 +23,10 @@ export default async function CaseStudy({ params }: Props) {
   if (!id) notFound();
   const p = projects[id], src = data.projects.find((x) => x.id === slug)!;
   const next = ORDER[(ORDER.indexOf(id) + 1) % ORDER.length];
-  const deep = src.deepDive, tech = src.technologies as { mine?: string[]; project?: string[]; team?: string[]; secondContributor?: string[] };
+  const deep = src.deepDive, tech = src.technologies as { mine?: string[]; project?: string[]; team?: string[] };
   const list = (l: string[]) => l.map((x) => <p key={x}>{x}</p>);
   const gap = (deep as { knownGap?: string }).knownGap;
-  const stack: [string, string[] | undefined][] = [['My part', tech.mine], ['Second contributor', tech.secondContributor], ['Team', tech.team], ['Built with', tech.project]];
+  const stack: [string, string[] | undefined][] = [['My part', tech.mine], ['Team', tech.team], ['Built with', tech.project]];
   const wide = p.shots[0].w > p.shots[0].h;
   return (
     <Page current="/projects" eyebrow={`Case study · ${p.kind}`} title={p.name} lead={src.purpose}>

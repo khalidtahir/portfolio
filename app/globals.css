@@ -18,6 +18,7 @@ main:focus{outline:none}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 [hidden]{display:none!important}
+header .menu{display:none}
 header{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 48px}
 .mark{font-family:var(--serif);font-size:22px;text-decoration:none}
 header nav{display:flex;gap:28px;align-items:center;font-size:15px}
@@ -56,7 +57,7 @@ select{border:1px solid rgba(246,239,226,.3);background:#07202c;border-radius:10
 @media (min-aspect-ratio:61/50){#app #stage{background-image:url(/plates/laptop-first.webp),linear-gradient(#1b2148,#3d3562 18%,#8a5572 31%,#f2a574 39.6%,#8d566a 41.5%,#2a3450 55%,#0b2231 80%,#071520)}}
 @media (min-aspect-ratio:79/50){#app #stage{background-image:url(/plates/wide-first.webp),linear-gradient(#1b2148,#3d3562 18%,#8a5572 31%,#f2a574 39.6%,#8d566a 41.5%,#2a3450 55%,#0b2231 80%,#071520);background-size:auto 100%,auto}}
 @media (min-width:761px) and (max-aspect-ratio:10/11){#app #stage{background-image:url(/plates/mid-first.webp),linear-gradient(#1b2148,#3d3562 18%,#8a5572 31%,#f2a574 39.6%,#8d566a 41.5%,#2a3450 55%,#0b2231 80%,#071520)}}
-@media (max-width:760px) and (min-height:501px),(max-width:500px){#app #stage{background-image:url(/plates/tall-first.webp),linear-gradient(#1b2148,#3d3562 18%,#8a5572 31%,#f2a574 39.6%,#8d566a 41.5%,#2a3450 55%,#0b2231 80%,#071520);background-size:auto 100%,auto}}
+@media (max-width:760px) and (min-height:501px),(max-width:500px){#app #stage{background-image:url(/plates/tall-first.webp),url(/plates/tall-first.webp),linear-gradient(#1b2148,#3d3562 18%,#8a5572 31%,#f2a574 39.6%,#8d566a 41.5%,#2a3450 55%,#0b2231 80%,#071520);background-size:auto 100%,100% 100%,auto}}
 /* kept behind the layers while the opening is up; put away once a dive begins, so it can never show through underwater */
 body[data-view]:not([data-view=surface]) #app:not([data-under]) #stage{background-image:linear-gradient(#1b2148,#3d3562 18%,#8a5572 31%,#f2a574 39.6%,#8d566a 41.5%,#2a3450 55%,#0b2231 80%,#071520)}
 #app[data-under] #stage{background:url(/plates/deep.webp) center/cover,linear-gradient(#135058,#0b2c3a 45%,#071520)}
@@ -77,6 +78,9 @@ body[data-view]:not([data-view=surface]) #app:not([data-under]) #stage{backgroun
 header{text-shadow:0 1px 10px rgba(3,10,18,.6)}
 /* a soft shade so the navigation reads on the bright part of the sky */
 #app header::before{content:'';position:absolute;inset:0 0 -34px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(7,10,30,.55),rgba(7,10,30,.42) 55%,transparent)}
+/* at the surface the large name stands in for the corner one */
+#app .mark{opacity:var(--in,1)}
+#app:not(.ready):not([data-under]) .mark,#app .mark[data-gone]{visibility:hidden}
 h1:focus{outline:none}
 .mine-line{font-size:13px;line-height:1.55;margin:0 0 26px;display:flex;gap:10px}
 .mine-line i{flex:none;width:13px;height:13px;margin-top:3px;border-radius:4px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
@@ -135,10 +139,11 @@ h1:focus{outline:none}
  .renders{position:fixed;margin:0;left:20px;right:20px;bottom:24px;font-size:10.5px}
  header{padding:14px 18px}
  header{flex-wrap:nowrap;gap:10px}
- /* the name stays as the site's icon, first in the row */
- .mark{flex:none;width:20px;height:20px;font-size:0;background:url(/mark.svg) center/contain no-repeat}
- header nav{flex:1;justify-content:space-between;gap:6px;font-size:13px}
- header nav a{white-space:nowrap}
+ .mark{font-size:19px}
+ header .menu{display:block;margin-left:auto;border:1px solid rgba(246,239,226,.35);background:rgba(6,16,26,.55)}
+ header nav{display:none;position:absolute;top:calc(100% - 4px);right:14px;min-width:200px;flex-direction:column;align-items:stretch;gap:0;padding:8px;border-radius:16px;background:rgba(6,16,26,.97);border:1px solid rgba(246,239,226,.18);box-shadow:0 20px 50px rgba(0,0,0,.5);font-size:16px}
+ header[data-open] nav{display:flex}
+ header nav a{padding:12px 16px}
  .vignette{background:linear-gradient(rgba(4,10,24,.45),transparent 40%,transparent 62%,rgba(4,12,18,.8))}
  .panel{left:20px;right:20px;width:auto;top:66px;transform:none;translate:none!important}
  .hero h1{font-size:62px;margin-bottom:12px}.hero h1 span{display:inline-block}.hero h1 span+span{padding-left:.22em}
@@ -266,3 +271,35 @@ h1:focus{outline:none}
  #play{padding:8px 12px}
 }
 .when select{min-width:0;max-width:100%}
+.room,.dots{display:none}
+/* a phone: dots under the row of apps, and each project's introduction is a page that scrolls */
+@media (max-width:760px) and (min-height:501px),(max-width:500px){
+ .dots{display:flex;position:fixed;z-index:2;left:0;right:0;bottom:134px;justify-content:center}
+ .dots button{width:32px;min-height:28px;padding:0;display:grid;place-items:center}
+ .dots button::after{content:'';width:8px;height:8px;border-radius:9px;background:rgba(246,239,226,.4)}
+ .dots button[aria-current]::after{width:20px;background:var(--gold)}
+ #app[data-under] header::before{background:linear-gradient(#071a24 62%,rgba(7,26,36,0))}
+ #app .panel.about{display:flex;flex-direction:column;align-items:flex-start;top:0;bottom:0;left:0;right:0;padding:72px 20px 32px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+ .panel.about>*{flex:none}
+ .about h1{font-size:34px!important}
+ .about .body{font-size:16px!important;line-height:1.55!important;margin:4px 0 0}
+ .about .mine-line{font-size:14.5px!important;line-height:1.5!important;margin-top:16px!important}
+ .about .room{display:block;width:100%;margin:20px 0}
+ #app .about.deep>.go{position:static;padding:14px 22px}
+ #app .about.deep .back{position:static;margin-top:22px;font-size:14px;line-height:2.2}
+ .shots{left:0;right:0;bottom:auto;justify-content:flex-start;gap:12px}
+ .shots .frames,.shots.phones .frames,.shots.wide .frames{flex:none;flex-direction:column;height:auto;gap:16px}
+ .shots.phones figure,.shots.phones figure+figure{width:min(74vw,320px);height:auto;transform:none;flex:none}
+ .shots.wide figure,.shots.wide figure+figure{width:calc(100vw - 32px);height:auto;transform:none;flex:none}
+ .shots .caption{font-size:12.5px}
+}
+@media (max-width:760px) and (min-height:501px) and (max-height:700px),(max-width:500px) and (max-height:700px){
+ .hero h1{font-size:50px;margin-bottom:8px}
+ .claim{font-size:16.5px;margin-bottom:8px}
+ .roles{font-size:11.5px;line-height:1.6}
+}
+/* the smallest phones: the dots take the hint's place, clear of the screens */
+@media (max-width:500px) and (max-height:600px){
+ .hero .hint{display:none}
+ .dots{bottom:100px}
+}

@@ -34,10 +34,10 @@ export const projects: Record<Id, Words> = {
     },
   },
   wats: {
-    name: wn.name, kind: 'meeting follow-up, team project',
+    name: wn.name, kind: 'meeting follow-up',
     heading: ['Code, not the model, ', 'updates the records.'],
     about: text(wn.functionality), mine: text(wn.contribution), others: text(wn.othersContribution),
-    caption: 'The team’s review screen, running a mock model on synthetic data.',
+    caption: 'The review screen, running a mock model on synthetic data.',
     shots: [
       { src: '/shots/wats-review.webp', w: 2028, h: 1304, alt: 'Wats Next? review screen: open action items beside the proposed changes, with approve and reject buttons.' },
       { src: '/shots/wats-applied.webp', w: 2028, h: 1480, alt: 'Wats Next? project screen after a proposal is applied: action items updated.' },

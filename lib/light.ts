@@ -142,8 +142,9 @@ export function createLight(host: HTMLElement, width: number, height: number, mo
       sy = s + (sy - s) * moved;
       // and no edge of the plate may come into the frame: wider if a side would show, taller downwards if the foot would
       const cover = Math.max(1, a2.x / (apx * s), (W - a2.x) / ((p.w + 2 * mx - apx) * s));
-      const g = 1 + (Math.min(cover, 1.3) - 1) * moved;
-      s *= g; sy *= g;
+      // a short phone's plate is narrower than its window even at rest: widen it then too, sideways only
+      const tall = shape === 'tall', wide = Math.min(cover, tall ? 1.5 : 1.3) - 1;
+      s *= 1 + wide * (tall ? 1 : moved); sy *= 1 + wide * moved;
       sy += Math.max(0, (H - a2.y) / (p.h + 2 * my - apy) - sy) * moved;
       const move = `translate(${(a2.x - s * apx).toFixed(2)}px, ${(a2.y - sy * apy).toFixed(2)}px) scale(${s.toFixed(5)}, ${sy.toFixed(5)})`;
       l.video.style.transform = l.under.style.transform = move;
