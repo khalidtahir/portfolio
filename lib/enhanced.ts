@@ -371,7 +371,7 @@ export async function createEnhanced(canvas: HTMLCanvasElement, width: number, h
       // after the mirror pass, so a screen the page is carrying keeps its reflection
       for (const id of S.IDS) screens[id].visible = !carried?.[id];
       renderer.getDrawingBufferSize(U.uRes.value);
-      renderer.setRenderTarget(null);renderer.autoClear = false; renderer.clearDepth(); renderer.clippingPlanes = waterClip;
+      renderer.setRenderTarget(null); renderer.autoClear = false; renderer.clearDepth(); renderer.clippingPlanes = waterClip;
       camera.layers.set(1); renderer.render(scene, camera); camera.layers.set(0);
       renderer.clippingPlanes = []; renderer.autoClear = true;
     }
