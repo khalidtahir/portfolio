@@ -83,7 +83,9 @@ export default function World({ on }: { on: boolean }) {
     let renderer: S.Renderer = createLight(host, innerWidth, innerHeight, !capable);
     let live: Live | null = null;
     let active = false;
-    let raf = 0, last = 0, arrived: S.Place | null = ctl.s.place, dead = false, liveSince = 0, slow = 16, level = 0, focusNext = false, frames = 0;
+    let raf = 0, last = 0, arrived: S.Place | null = ctl.s.place, dead = false, liveSince = 0, level = 0, bad = 0;
+    const gaps: number[] = [];
+    let focusNext = false, frames = 0;
 
     const stills = each((id) => {
       const [first, second] = parts[id].shots.querySelectorAll<HTMLElement>('figure');
@@ -214,12 +216,17 @@ export default function World({ on }: { on: boolean }) {
         if (focusNext) panel(arrived).querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
         if (arrived === 'chotime/demo' && !demoState.demo.played) void demoState.run(!calm.matches);
       }
-      // sustained slow frames: first fewer pixels, then the lightweight mode
-      // (a resumed tab starts again from 16 ms; very long gaps count, but only as 250)
-      if (live && renderer === live && gap < 3000 && now - liveSince > 2500) {
-        slow = slow * .96 + Math.min(gap, 250) * .04;
-        if (slow > 30 && level === 0) { level = 1; live.quality(1); slow = 16; liveSince = now; }
-        else if (slow > 40 && level === 1) downgrade('the frame rate stayed too low');
+      // steadily slow frames: a few fewer pixels at a time, and only then the lightweight mode. Each look takes the middle
+      // of 90 frames and two bad looks in a row, so loading stutters and a 30 fps battery saver change nothing
+      if (live && renderer === live && gap < 1000 && now - liveSince > 4000 && gaps.push(gap) >= 90) {
+        const middle = gaps.sort((a, b) => a - b)[45];
+        gaps.length = 0;
+        bad = middle > (level < 2 ? 40 : 66) ? bad + 1 : 0;
+        if (bad >= 2) {
+          bad = 0;
+          if (level < 2) live.quality(++level);
+          else downgrade('the frame rate stayed too low');
+        }
       }
       if (ctl.moving || !calm.matches || raceRunning() || D.running(now)) schedule();
     }
@@ -288,7 +295,7 @@ export default function World({ on }: { on: boolean }) {
       }
       // arrived from a page: already there, drawn before the browser paints
       apply(true);
-      focusNext = false; arrived = null; last = 0; slow = 16; liveSince = performance.now();
+      focusNext = false; arrived = null; last = 0; gaps.length = 0; liveSince = performance.now();
       draw(liveSince); page();
     };
     let dragged = 0;

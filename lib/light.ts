@@ -81,7 +81,7 @@ export function createLight(host: HTMLElement, width: number, height: number, mo
   }
 
   function resize(w: number, h: number) {
-    W = w; H = h; dpr = Math.min(window.devicePixelRatio, 1.5); drawn = '';
+    W = w; H = h; dpr = Math.min(window.devicePixelRatio, 2); drawn = '';
     front.width = Math.round(w * dpr); front.height = Math.round(h * dpr);
     if (!loops.length || shapeFor(w, h) !== shape) reshape(shapeFor(w, h));
     const P = S.projector(S.camera(0, w, h));

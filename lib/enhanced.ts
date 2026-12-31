@@ -378,7 +378,7 @@ export async function createEnhanced(canvas: HTMLCanvasElement, width: number, h
     gpu: String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown'),
     travel,
     resize,
-    quality(level) { cap = level ? 1 : 2; bloom.enabled = !level; resize(W, H); },
+    quality(level) { cap = [2, 1.5, 1][level]; bloom.enabled = level < 2; resize(W, H); },
     dispose() { envTarget.dispose(); reflRT.dispose(); composer.dispose(); pm.dispose(); renderer.dispose(); },
   };
 }
